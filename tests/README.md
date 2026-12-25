@@ -1,0 +1,1 @@
+Test Playwright (mock Firebase, nie prawdziwy backend). Z katalogu PWA uruchom serwer: python -m http.server 8765. W drugim terminalu, z zainstalowanym Playwright i Chromium, uruchom node tests/test-pwa.cjs. Opcjonalne zmienne: BROWSER_PATH, TEST_URL. Test generuje trzy lokalne zrzuty, zawierające tylko fikcyjne dane.
