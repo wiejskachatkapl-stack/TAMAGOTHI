@@ -1,0 +1,31 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "krokozoo_v1": {
+      "users": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          "profile": {
+            ".write": "auth != null && auth.uid === $uid && newData.exists()",
+            ".validate": "newData.hasChildren(['nick'])",
+            "nick": {
+              ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 24"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "steps": {
+            "$device": {
+              "$day": {
+                ".write": "auth != null && auth.uid === $uid && newData.exists()",
+                ".validate": "$device.matches(/^[a-zA-Z0-9_-]{10,80}$/) && $day.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 300000 && newData.val() % 1 === 0 && (!data.exists() || newData.val() >= data.val())"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
