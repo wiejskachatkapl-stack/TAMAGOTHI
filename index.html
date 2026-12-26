@@ -4,24 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f3e7">
-  <meta name="description" content="KrokoZoo – spaceruj i rozwijaj swojego podopiecznego.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.firebaseio.com https://*.firebasedatabase.app; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./style.css">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="stylesheet" href="./style.css?v=1003">
+  <link rel="manifest" href="./manifest.webmanifest?v=1003">
   <link rel="icon" href="./assets/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <meta name="description" content="KrokoZoo – test gry i krokomierza w PWA.">
   <title>KrokoZoo</title>
-  <script defer src="./firebase-config.js"></script>
-  <script defer src="./app.js"></script>
+  <script defer src="./detector.js?v=1003"></script>
+  <script defer src="./app.js?v=1003"></script>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="./" aria-label="KrokoZoo – strona główna"><span class="brand-mark" aria-hidden="true">🐾</span><span>Kroko<span>Zoo</span></span></a>
-    <div class="top-actions">
-      <button class="small hidden" id="install" type="button">Zainstaluj</button>
-      <button class="small" id="settings" type="button">⚙ Ustawienia</button>
-      <button class="small hidden" id="logout" type="button">Wyloguj</button>
-    </div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">🐾</span><span>Kroko<span>Zoo</span></span></div>
+    <div class="top-actions"><span class="offline-label"><span class="tiny-dot"></span> Lokalnie</span><button class="small hidden" id="install" type="button">Zainstaluj</button><button class="small hidden" id="editNick" type="button">Profil</button></div>
   </header>
   <main>
     <section id="auth" class="auth-layout">
@@ -30,64 +26,45 @@
         <div class="hero-caption"><h1>Małe łapki.<br>Wielkie przygody.</h1><p>Każdy krok ma znaczenie.</p></div>
       </div>
       <div class="auth-card">
-        <div class="eyebrow">KROKOZOO</div>
-        <h2 id="authTitle">Witaj ponownie!</h2>
-        <p id="authIntro" class="muted">Zaloguj się do swojego świata zwierząt.</p>
-        <div id="noConfig" class="notice hidden">Aby utworzyć konto online, najpierw uzupełnij konfigurację Firebase w ustawieniach.</div>
-        <form id="authForm">
-          <div id="nickField" class="hidden"><label for="nick">Nick</label><input id="nick" autocomplete="nickname" maxlength="24" placeholder="Twój nick"></div>
-          <label for="email">E-mail</label><input type="email" id="email" autocomplete="email" required placeholder="twoj@email.pl" maxlength="160">
-          <label for="password">Hasło</label><input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Minimum 6 znaków" maxlength="128">
-          <button type="submit" class="primary" id="authSubmit">Zaloguj się</button>
-          <p id="authError" class="error" role="alert"></p>
+        <h2>Witaj w KrokoZoo!</h2>
+        <p class="muted">Podaj swój nick i zacznij spacer ze szczeniakiem.</p>
+        <form id="profileForm">
+          <label for="nick">Twój nick</label><input id="nick" autocomplete="nickname" minlength="2" maxlength="24" required placeholder="Wpisz nick">
+          <button type="submit" class="primary" id="startGame">Rozpocznij</button>
+          <p id="profileError" class="error" role="alert"></p>
         </form>
-        <button id="switchAuth" class="link" type="button">Nie masz konta? Utwórz profil</button>
-        <div class="divider"></div>
-        <button id="demo" class="secondary" type="button">Obejrzyj wersję testową</button>
-        <p class="tiny muted">Wersja testowa nie nalicza ani nie symuluje kroków.</p>
+        <div class="local-note"><strong>🔒 Grasz bez rejestracji</strong><span>Profil i kroki zapisują się w tej przeglądarce.</span></div>
       </div>
     </section>
     <section id="dashboard" class="hidden dash-layout">
       <div class="pet-panel">
         <img src="./assets/pet_world.png" alt="Twój szczeniak w ogrodzie">
         <div class="pet-caption">
-          <div><p class="eyebrow light">TWÓJ PIERWSZY PODOPIECZNY</p><h1>Szczeniak</h1><p>Tu zacznie się Twoja przygoda.</p></div>
+          <div><p class="eyebrow light">TWÓJ PIERWSZY PODOPIECZNY</p><h1>Szczeniak</h1></div>
           <span class="pet-mark" aria-hidden="true">🐾</span>
         </div>
       </div>
       <div class="dashboard-right">
-        <div class="greeting"><div><p class="muted">Twój świat</p><h2 id="greeting">Cześć!</h2></div><span class="pill" id="modeLabel">Online</span></div>
+        <div class="greeting"><div><p class="muted">Twój świat</p><h2 id="greeting">Cześć!</h2></div></div>
+        <div id="editPanel" class="sync-card hidden">
+          <form id="editForm"><label for="newNick">Zmień nick</label><input id="newNick" minlength="2" maxlength="24" required autocomplete="nickname"><p id="editError" class="error"></p><button class="primary" type="submit">Zapisz</button><button class="link" id="cancelEdit" type="button">Anuluj</button></form>
+        </div>
         <div class="steps-card">
           <div class="card-title"><div><h3>Dzisiejsze kroki</h3><span class="muted" id="dateText"></span></div><span class="steps-icon" aria-hidden="true">👣</span></div>
-          <div class="steps-value" id="today">—</div>
-          <div class="subline"><span>kroków</span><span id="lastSync">Oczekiwanie na dane</span></div>
-          <div class="total"><span>Łącznie</span><strong id="total">—</strong></div>
+          <div class="steps-value" id="today">0</div>
+          <div class="subline"><span>kroków</span><span id="reading">Pomiar szacunkowy</span></div>
+          <div class="total"><span>Łącznie</span><strong id="total">0</strong></div>
         </div>
         <div class="sync-card">
-          <div class="statusline"><span class="dot" id="statusDot"></span><strong id="syncStatus">Brak synchronizacji</strong></div>
-          <p class="muted" id="syncHelp">Zainstaluj KrokoZoo – krokomierz i zaloguj się na to samo konto.</p>
-          <button id="refresh" class="secondary" type="button">Odśwież kroki</button>
-          <button id="nicknameButton" class="link hidden" type="button">Ustaw nick</button>
+          <div class="statusline"><span class="dot" id="statusDot"></span><strong id="statusText">Licznik wyłączony</strong></div>
+          <p class="muted" id="statusHelp">Włącz licznik, aby rozpocząć spacer.</p>
+          <button id="tracking" class="primary no-margin" type="button">Włącz licznik</button>
+          <label class="wake-row"><input type="checkbox" id="wakeScreen" checked> Utrzymuj ekran włączony podczas pomiaru</label><p class="tiny muted" id="storageWarning" hidden></p>
         </div>
       </div>
-      <div class="future-note"><strong>Opieka nad zwierzakiem</strong><span>Najpierw sprawdzamy synchronizację rzeczywistych kroków. Karmienie, zabawa i ranking pojawią się w kolejnych wersjach.</span></div>
+      <div class="future-note"><strong>Test krokomierza</strong><span>W PWA kroki są szacowane na podstawie ruchu telefonu. Pomiar działa tylko wtedy, gdy gra jest widoczna. Przy wygaszeniu ekranu lub opuszczeniu gry pomiar zostanie wstrzymany.</span></div>
     </section>
   </main>
-  <footer>KrokoZoo <span>•</span> v1001</footer>
-  <dialog id="configDialog">
-    <form id="configForm">
-      <button class="close" id="closeSettings" type="button" aria-label="Zamknij">×</button>
-      <h2>Połączenie z Firebase</h2>
-      <p class="muted">Użyj konfiguracji tego samego projektu w PWA i w krokomierzu.</p>
-      <label for="apiKey">Firebase API key</label>
-      <input id="apiKey" spellcheck="false" autocapitalize="off" placeholder="AIza…">
-      <label for="databaseURL">Realtime Database URL</label>
-      <input id="databaseURL" type="url" spellcheck="false" autocapitalize="off" placeholder="https://…firebasedatabase.app">
-      <p class="error" id="configError" role="alert"></p>
-      <button class="primary" type="submit">Zapisz konfigurację</button>
-      <p class="tiny muted">Nie wpisuj tutaj klucza prywatnego ani hasła do konsoli Firebase.</p>
-    </form>
-  </dialog>
-  <dialog id="nickDialog"><form id="nickForm"><button class="close" id="closeNick" type="button" aria-label="Zamknij">×</button><h2>Twój nick</h2><label for="newNick">Nazwa gracza</label><input id="newNick" required minlength="2" maxlength="24" autocomplete="nickname"><p id="nickError" class="error" role="alert"></p><button class="primary" type="submit">Zapisz</button></form></dialog>
+  <footer>KrokoZoo <span>•</span> v1003 · PWA</footer>
 </body>
 </html>
