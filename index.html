@@ -4,67 +4,273 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f3e7">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
-  <link rel="stylesheet" href="./style.css?v=1003">
-  <link rel="manifest" href="./manifest.webmanifest?v=1003">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="KrokoZoo">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: file:; style-src 'self' file:; script-src 'self' file:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="stylesheet" href="./style.css?v=1036-pwa1">
+  <link rel="manifest" href="./manifest.webmanifest?v=1036-pwa1">
   <link rel="icon" href="./assets/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
-  <meta name="description" content="KrokoZoo – test gry i krokomierza w PWA.">
+  <meta name="description" content="KrokoZoo – hoduj zwierzątka dzięki prawdziwym krokom.">
   <title>KrokoZoo</title>
-  <script defer src="./detector.js?v=1003"></script>
-  <script defer src="./app.js?v=1003"></script>
+  <script defer src="./detector.js?v=1036-pwa1"></script>
+  <script defer src="./app.js?v=1036-pwa1"></script>
+  <script defer src="./ranking.js?v=1036-pwa1"></script>
+  <script defer src="./shop.js?v=1036-pwa1"></script>
+  <script defer src="./animals.js?v=1036-pwa1"></script>
+  <script defer src="./ads.js?v=1036-pwa1"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="brand"><span class="brand-mark" aria-hidden="true">🐾</span><span>Kroko<span>Zoo</span></span></div>
-    <div class="top-actions"><span class="offline-label"><span class="tiny-dot"></span> Lokalnie</span><button class="small hidden" id="install" type="button">Zainstaluj</button><button class="small hidden" id="editNick" type="button">Profil</button></div>
+    <div class="top-actions"><button class="small hidden" id="install" type="button">Zainstaluj</button><span id="meterPill" class="live-pill hidden"><span id="meterDot" class="dot"></span><span id="reading">Pomiar</span></span><button class="small hidden paw-wallet" id="openShop" type="button" aria-label="Sklep zoologiczny"><span aria-hidden="true">🐾</span> <strong id="pawBalance">0</strong></button><button class="small hidden rank-open" id="openRanking" type="button" aria-label="Ranking hodowców">🏆 <span>Ranking</span></button><button class="small settings-button hidden" id="editNick" type="button" aria-label="Ustawienia i profil">⚙ <span>Ustawienia</span></button></div>
   </header>
   <main>
     <section id="auth" class="auth-layout">
-      <div class="hero">
-        <img src="./assets/pet_world.png" alt="Fotorealistyczny szczeniak, kotek i królik w ogrodzie">
-        <div class="hero-caption"><h1>Małe łapki.<br>Wielkie przygody.</h1><p>Każdy krok ma znaczenie.</p></div>
+      <div class="welcome-picture">
+        <img src="./assets/jamnik-3.webp" alt="Kasztanowy jamnik długowłosy">
       </div>
       <div class="auth-card">
-        <h2>Witaj w KrokoZoo!</h2>
-        <p class="muted">Podaj swój nick i zacznij spacer ze szczeniakiem.</p>
+        <h1>Małe łapki.<br>Wielkie przygody.</h1>
+        <p class="muted">Spaceruj i opiekuj się swoim pupilem.</p>
         <form id="profileForm">
           <label for="nick">Twój nick</label><input id="nick" autocomplete="nickname" minlength="2" maxlength="24" required placeholder="Wpisz nick">
-          <button type="submit" class="primary" id="startGame">Rozpocznij</button>
+          <button type="submit" class="primary" id="startGame">Rozpocznij grę</button>
           <p id="profileError" class="error" role="alert"></p>
         </form>
-        <div class="local-note"><strong>🔒 Grasz bez rejestracji</strong><span>Profil i kroki zapisują się w tej przeglądarce.</span></div>
+        <div class="local-note"><strong>🔒 Grasz bez rejestracji</strong><span id="privacyLocal">Profil i kroki zapisują się w tej przeglądarce.</span></div>
       </div>
     </section>
     <section id="dashboard" class="hidden dash-layout">
-      <div class="pet-panel">
-        <img src="./assets/pet_world.png" alt="Twój szczeniak w ogrodzie">
-        <div class="pet-caption">
-          <div><p class="eyebrow light">TWÓJ PIERWSZY PODOPIECZNY</p><h1>Szczeniak</h1></div>
-          <span class="pet-mark" aria-hidden="true">🐾</span>
-        </div>
+      <div class="steps-card" id="stepsCard">
+        <div class="step-stat"><div class="stat-label">Kroki dzisiaj</div><strong id="today">0</strong></div>
+        <div class="step-stat total-stat"><div class="stat-label">Wszystkie kroki</div><strong id="total">0</strong></div>
+        <div class="step-stat balance-stat hidden" id="careBalance"><div class="stat-label">Do opieki</div><strong id="careAvailable">0</strong></div>
       </div>
-      <div class="dashboard-right">
-        <div class="greeting"><div><p class="muted">Twój świat</p><h2 id="greeting">Cześć!</h2></div></div>
-        <div id="editPanel" class="sync-card hidden">
-          <form id="editForm"><label for="newNick">Zmień nick</label><input id="newNick" minlength="2" maxlength="24" required autocomplete="nickname"><p id="editError" class="error"></p><button class="primary" type="submit">Zapisz</button><button class="link" id="cancelEdit" type="button">Anuluj</button></form>
+      <button id="tracking" class="primary tracking-action" type="button">Włącz licznik</button>
+
+      <section id="breedPicker" class="panel breed-picker hidden">
+        <h2>Wybierz swojego pupila</h2>
+        <p class="muted intro">Wybierz pupila, a następnie zrób 300 kroków.</p>
+        <div class="choose-sleep">
+          <strong>Godziny snu · min. 8 godz.</strong>
+          <div class="sleep-times"><label for="chooseSleepFrom">Od <input type="time" id="chooseSleepFrom" value="20:00" required></label><label for="chooseSleepTo">Do <input type="time" id="chooseSleepTo" value="05:00" required></label></div>
         </div>
-        <div class="steps-card">
-          <div class="card-title"><div><h3>Dzisiejsze kroki</h3><span class="muted" id="dateText"></span></div><span class="steps-icon" aria-hidden="true">👣</span></div>
-          <div class="steps-value" id="today">0</div>
-          <div class="subline"><span>kroków</span><span id="reading">Pomiar szacunkowy</span></div>
-          <div class="total"><span>Łącznie</span><strong id="total">0</strong></div>
+        <div class="breed-options">
+          <button id="chooseBreed" class="breed-option" type="button" aria-label="Wybieram jamnika długowłosego">
+            <span class="breed-photo"><img src="./assets/jamnik-3.webp" alt=""></span>
+            <span class="breed-info"><strong>Jamnik długowłosy</strong><span>Kasztanowy</span></span>
+            <span class="breed-select">Wybierz</span>
+          </button>
+          <button id="chooseSchnaucer" class="breed-option" type="button" aria-label="Wybieram sznaucera średniego">
+            <span class="breed-photo"><img src="./assets/sznaucer-3.webp" alt=""></span>
+            <span class="breed-info"><strong>Sznaucer średni</strong><span>Pieprz i sól</span></span>
+            <span class="breed-select">Wybierz</span>
+          </button>
+          <button id="chooseCat" class="breed-option" type="button" aria-label="Wybieram kota brytyjskiego długowłosego">
+            <span class="breed-photo"><img src="./assets/kot-brytyjski-3.webp" alt=""></span>
+            <span class="breed-info"><strong>Kot brytyjski długowłosy</strong><span>Szary</span></span>
+            <span class="breed-select">Wybierz</span>
+          </button>
         </div>
-        <div class="sync-card">
-          <div class="statusline"><span class="dot" id="statusDot"></span><strong id="statusText">Licznik wyłączony</strong></div>
-          <p class="muted" id="statusHelp">Włącz licznik, aby rozpocząć spacer.</p>
-          <button id="tracking" class="primary no-margin" type="button">Włącz licznik</button>
-          <label class="wake-row"><input type="checkbox" id="wakeScreen" checked> Utrzymuj ekran włączony podczas pomiaru</label><p class="tiny muted" id="storageWarning" hidden></p>
+        <p class="error" id="breedError" role="alert"></p>
+      </section>
+
+      <section id="petJourney" class="panel pet-panel hidden">
+        <div class="pet-header"><h2 id="petBreedName">Jamnik długowłosy</h2><span class="stage-pill" id="stageLabel">Oczekuje</span></div>
+        <div class="pet-habitat" id="petHabitat" data-scene="living">
+          <div id="petLocked" class="locked-pet">
+            <div class="paw-medallion" aria-hidden="true">🐾</div>
+            <strong id="petAwaitTitle">Twój szczeniak czeka</strong>
+            
+          </div>
+          <img id="shopBed" class="shop-bed hidden" alt="" aria-hidden="true">
+          <img id="petPhoto" class="pet-photo hidden" data-stage="1" src="./assets/jamnik-1.webp" alt="Maleńki szczeniak jamnika">
+          <img id="shopToy" class="shop-toy hidden" alt="" aria-hidden="true">
+          <div id="habitatCare" class="habitat-care hidden">
+            <button type="button" class="nap-button hidden" id="napPet" aria-label="Rozpocznij dwugodzinną drzemkę">💤 Drzemka</button>
+            <div id="sleepZzz" class="sleep-zzz hidden" aria-hidden="true"><span>z</span><span>z</span><span>Z</span></div>
+            <span id="sleepBadge" class="sleep-badge hidden" role="status">🌙 Śpi · 20× wolniej</span>
+            <span id="sickBadge" class="sick-badge hidden" role="status">🤒 Chory</span>
+            <div id="waterBowl" class="water-bowl" aria-hidden="true"><span class="water-rim"><span class="water-fill"></span></span><span class="bowl-base"></span></div>
+            <img id="shopBowl" class="shop-bowl hidden" alt="" aria-hidden="true">
+            <div id="dirtScene" class="dirt-scene hidden" aria-label="Zabrudzenia w miejscu pupila"><span class="dirt-spot spot-one"></span><span class="dirt-spot spot-two"></span><span class="poop poop-one">💩</span><span id="extraDirt" class="poop poop-two hidden">💩</span><span id="flyDirt" class="fly hidden">🪰</span></div>
+          </div>
+          <div id="bathFoam" class="bath-foam hidden" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <p id="careMessage" class="care-message" role="status"></p>
         </div>
-      </div>
-      <div class="future-note"><strong>Test krokomierza</strong><span>W PWA kroki są szacowane na podstawie ruchu telefonu. Pomiar działa tylko wtedy, gdy gra jest widoczna. Przy wygaszeniu ekranu lub opuszczeniu gry pomiar zostanie wstrzymany.</span></div>
+        <div id="needsPanel" class="needs-panel hidden">
+          <div class="need-tile" id="foodNeed"><div><span>🥣 Karmienie</span><strong id="foodValue">100%</strong></div><progress id="foodBar" max="100" value="100" aria-label="Karmienie"></progress></div>
+          <div class="need-tile" id="waterNeed"><div><span>💧 Pojenie</span><strong id="waterValue">100%</strong></div><progress id="waterBar" max="100" value="100" aria-label="Pojenie"></progress></div>
+          <div class="need-tile" id="funNeed"><div><span>🎾 Zabawa</span><strong id="funValue">100%</strong></div><progress id="funBar" max="100" value="100" aria-label="Zabawa"></progress></div>
+          <div class="need-tile" id="cleanNeed"><div><span>🧹 Czystość</span><strong id="cleanValue">100%</strong></div><progress id="cleanBar" max="100" value="100" aria-label="Czystość"></progress></div>
+        </div>
+        <div class="goal-box">
+          <div class="goal-heading"><strong id="goalTitle">Zdobycie szczeniaka</strong><span id="goalCount">0 / 300</span></div>
+          <progress id="goalBar" value="0" max="300" aria-label="Postęp opieki"></progress>
+          <p class="goal-help" id="goalHelp">Zostało 300 kroków.</p>
+        </div>
+        <div id="carePanel" class="care-panel hidden">
+          <div class="care-actions">
+            <button type="button" class="care-button" id="feedPet"><span class="care-icon" aria-hidden="true">🥣</span><span>Karmienie<small id="feedCost">—</small></span></button>
+            <button type="button" class="care-button" id="waterPet"><span class="care-icon" aria-hidden="true">💧</span><span>Pojenie<small id="waterCost">—</small></span></button>
+            <button type="button" class="care-button" id="playPet"><span class="care-icon" aria-hidden="true">🎾</span><span>Zabawa<small id="playCost">—</small></span></button>
+            <button type="button" class="care-button" id="cleanPet"><span class="care-icon" aria-hidden="true">🧹</span><span>Sprzątnij<small>Darmowe</small></span></button>
+            <button type="button" class="care-button medicine-button" id="medicinePet" disabled aria-label="Podaj lekarstwo (100 kroków)"><span class="care-icon" aria-hidden="true">💊</span><span>Lek<small id="medicineCost">100 kr.</small></span></button>
+            <button type="button" class="care-button bath-button" id="bathPet" aria-label="Wykąp pupila, raz dziennie"><span class="care-icon" aria-hidden="true">🛁</span><span>Kąpiel<small id="bathLabel">1× dziennie</small></span></button>
+            <button type="button" class="care-button sleep-button" id="sleepPet" aria-label="Uśpij pupila" aria-pressed="false"><span id="sleepIcon" class="care-icon" aria-hidden="true">🌙</span><span><span id="sleepLabel">Sen</span><small id="sleepDetail">Darmowe</small></span></button>
+            <button type="button" class="care-button ad-button" id="openAd" aria-label="Obejrzyj reklamę, uzupełnij wybraną potrzebę"><span class="care-icon" aria-hidden="true">▶</span><span>Reklama<small>+50%</small></span></button>
+          </div>
+        </div>
+      </section>
+
     </section>
   </main>
-  <footer>KrokoZoo <span>•</span> v1003 · PWA</footer>
+
+  <dialog id="adDialog" class="settings-dialog ad-dialog" aria-labelledby="adTitle">
+    <div class="dialog-heading"><h2 id="adTitle">Opieka za reklamę</h2><button id="adClose" class="small" type="button" autofocus>Zamknij</button></div>
+    <section id="adChoose">
+      <p class="ad-intro">Wybierz potrzebę. Po obejrzeniu promocji uzupełnisz do 50 punktów procentowych.</p>
+      <div id="adNeeds" class="ad-needs"></div>
+      <p class="muted ad-note">Bez wydawania kroków i bez punktów rozwoju ani rankingu.</p>
+    </section>
+    <section id="adWatch" class="hidden">
+      <div class="ad-creative" id="adCreative" data-campaign="typer">
+        <span class="ad-disclosure">Promocja własna</span>
+        <div class="ad-photo" id="adPhoto" aria-hidden="true"></div>
+        <div class="ad-copy"><span id="adCategory"></span><h3 id="adName"></h3><p id="adText"></p></div>
+      </div>
+      <p id="adRewardText" class="ad-reward"></p>
+      <div class="ad-timer-row"><span id="adCountdown" aria-live="polite"></span><span id="adSeconds"></span></div>
+      <progress id="adProgress" max="15" value="0" aria-label="Czas oglądania promocji"></progress>
+      <button id="adClaim" type="button" class="primary" disabled>Odbierz nagrodę</button>
+    </section>
+    <p id="adFeedback" class="error" role="status"></p>
+  </dialog>
+  <dialog id="shopDialog" class="settings-dialog" aria-labelledby="shopTitle">
+    <div class="dialog-heading">
+      <div><h2 id="shopTitle">Sklep zoologiczny</h2><p class="muted">100 kroków = 1 Łapka</p></div>
+      <button id="shopClose" class="small" type="button" autofocus>Zamknij</button>
+    </div>
+    <div class="shop-wallet-card">
+      <div><small>Twoje Łapki</small><strong>🐾 <span id="shopBalance">0</span></strong></div>
+      <span id="shopNext"></span>
+    </div>
+    <div class="shop-tabs" role="group" aria-label="Sklep i wyposażenie">
+      <button type="button" data-shop-tab="store" aria-pressed="true">Sklep</button>
+      <button type="button" data-shop-tab="owned" aria-pressed="false">Moje wyposażenie</button>
+    </div>
+    <div class="shop-filters" role="group" aria-label="Kategoria wyposażenia">
+      <button type="button" data-shop-cat="background" aria-pressed="true">Tła</button>
+      <button type="button" data-shop-cat="bowl" aria-pressed="false">Miski</button>
+      <button type="button" data-shop-cat="bed" aria-pressed="false">Legowiska</button>
+      <button type="button" data-shop-cat="toy" aria-pressed="false">Zabawki</button>
+    </div>
+    <div class="shop-confirm hidden" id="shopConfirm">
+      <strong id="shopConfirmText"></strong>
+      <div><button id="shopConfirmCancel" type="button" class="small">Anuluj</button><button id="shopConfirmBuy" type="button" class="primary">Kup</button></div>
+    </div>
+    <p id="shopFeedback" role="status"></p>
+    <div id="shopItems" class="shop-grid"></div>
+    <p class="shop-footnote">Łapki i wyposażenie zostają po zmianie pupila. Zakupy są dekoracyjne i nie zużywają kroków do opieki.</p>
+  </dialog>
+  <dialog id="ranking" class="settings-dialog" aria-labelledby="rankTitle">
+    <div class="dialog-heading"><div><h2 id="rankTitle">Ranking hodowców</h2><p class="muted" id="rankPeriod"></p></div><button id="rankClose" type="button" class="small" autofocus>Zamknij</button></div>
+    <div class="rank-tabs" role="group" aria-label="Klasyfikacja">
+      <button type="button" data-tab="day" aria-pressed="true">Dobowy</button>
+      <button type="button" data-tab="week" aria-pressed="false">Tygodniowy</button>
+      <button type="button" data-tab="steps" aria-pressed="false">Kroki</button>
+      <button type="button" data-tab="badges" aria-pressed="false">Odznaki</button>
+    </div>
+    <section id="rankTable">
+      <div class="rank-tools"><span id="rankCount"></span><select id="rankPeriodSelect" aria-label="Okres klasyfikacji" class="hidden"><option value="week">Bieżący tydzień</option><option value="previous">Poprzedni tydzień</option><option value="month">Miesiąc</option><option value="all">Od początku</option></select></div>
+      <div class="rank-column-head"><span>Miejsce · Hodowca</span><span id="rankValueLabel">Punkty</span></div>
+      <div id="rankRows" aria-label="Wyniki"></div>
+      <p id="rankHint" class="muted"></p>
+    </section>
+    <section class="rank-today" id="rankToday">
+      <div class="rank-head"><strong>Twój dzień</strong><strong id="rankScore"></strong></div>
+      <progress id="rankBar" max="100" value="0" aria-label="Dzisiejsze punkty hodowcy"></progress>
+      <div id="rankBreakdown"></div>
+      <p class="muted" id="rankBonus"></p>
+    </section>
+    <section class="rank-extra hidden" id="badgePanel"><div class="rank-head"><strong id="badgeSummary">Odznaki</strong></div><div id="rankBadges"></div></section>
+    <details id="rankShare" class="rank-extra">
+      <summary>Porównaj ze znajomymi</summary>
+      <p>Wymieńcie się kodami po spacerze. Nowy kod zastąpi starszy wynik tej osoby. Dane nie odświeżają się przez internet.</p>
+      <p>Kod zawiera nick, identyfikator gracza, rasę i etap pupila, datę oraz punkty. Liczby kroków są opcjonalne. Udostępniaj tylko zaufanym osobom; kod nie jest zaszyfrowany.</p>
+      <label class="rank-consent"><input type="checkbox" id="rankShareSteps"> Dołącz liczby kroków (umożliwia ranking kroków)</label>
+      <div class="rank-actions"><button type="button" class="small" id="sendRank">Udostępnij</button><button type="button" class="small" id="showCode">Pokaż mój kod</button></div>
+      <textarea class="hidden" id="rankCode" readonly rows="3" aria-label="Twój kod do skopiowania"></textarea>
+      <label for="friendCode">Kod znajomego</label>
+      <textarea id="friendCode" rows="2" maxlength="2048" placeholder="Wklej kod KZ2-…" spellcheck="false" autocapitalize="off"></textarea>
+      <button type="button" id="addRank" class="primary">Wczytaj wynik</button>
+      <p id="rankFeedback" role="status"></p>
+      <div id="rankFriends"></div>
+    </details>
+    <details class="rank-extra"><summary>Jak zdobywać punkty?</summary>
+      <p>Za każde 160 kroków dostajesz 1 pkt, do 50 pkt przy 8000 kroków dziennie. W klasyfikacji kroków liczy się cała historia kroków bez limitu.</p>
+      <p>Każdy rzeczywiście uzupełniony 1% potrzeby to 0,1 pkt hodowcy. 50 wydanych kroków = 5% = 0,5 pkt; 500 kroków = 50% = 5 pkt. Sprzątanie rozliczamy według odzyskanej czystości. Maksymalnie po 10 pkt dziennie na każdą potrzebę.</p>
+      <p>Po północy doliczamy 10 pkt za uzupełnienie min. 10% każdej z czterech potrzeb w ciągu dnia bez choroby. Razem można zdobyć 100 pkt dziennie. Punkty hodowcy są niezależne od rozwoju pupila. Reset pupila nie zeruje rankingu ani limitów.</p>
+      <p>Tydzień trwa od poniedziałku do niedzieli. Remisy dają wspólne miejsce. Wyniki znajomych są deklarowane i nie są weryfikowane przez serwer. Gracze bez aktualnego kodu nie są uwzględnieni w danym okresie. Kod KZ2 sprawdza poprawność danych i wykrywa przypadkowe uszkodzenia; nie potwierdza uczciwości wyniku.</p>
+      <p id="rankStart"></p>
+    </details>
+    <p id="rankError" class="error" role="alert"></p>
+  </dialog>
+  <dialog id="settingsDialog" class="settings-dialog" aria-label="Ustawienia">
+    <div class="dialog-heading"><div><h2>Ustawienia</h2><p id="greeting" class="muted"></p><p id="dateText" class="muted"></p></div><button id="cancelEdit" type="button" class="small">Zamknij</button></div>
+    <button id="openAnimals" class="animals-launch" type="button" aria-haspopup="dialog">
+      <span class="animals-launch-icon" aria-hidden="true">🐾</span>
+      <span>Zwierzęta</span><span class="animals-chevron" aria-hidden="true">›</span>
+    </button>
+    <div id="editPanel" class="panel profile-settings">
+      <form id="editForm"><label for="newNick">Twój nick</label><input id="newNick" minlength="2" maxlength="24" required autocomplete="nickname"><p id="editError" class="error"></p><button class="primary" type="submit">Zapisz nick</button></form>
+    </div>
+    <section id="sleepSettings" class="panel profile-settings hidden">
+      <form id="sleepForm">
+        <strong>Godziny snu pupila</strong>
+        <div class="sleep-times"><label for="sleepFrom">Od <input id="sleepFrom" type="time" value="20:00" required></label><label for="sleepTo">Do <input id="sleepTo" type="time" value="05:00" required></label></div>
+        <p id="sleepScheduleStatus" class="muted tiny"></p>
+        <p id="sleepScheduleError" class="error" role="status"></p>
+        <button id="saveSleep" class="primary" type="submit">Zapisz godziny snu</button>
+        <p class="tiny muted">Minimum 8 godzin. Sen automatyczny, bez wybudzania. Zmiany po pobudce.</p>
+      </form>
+    </section>
+    <section id="resetSection" class="panel reset-section hidden">
+      <button id="restartGame" class="danger-button reset-launch" type="button">Rozpocznij grę od nowa</button>
+    </section>
+    <section class="panel sync-card">
+      <div class="statusline"><span class="dot" id="statusDot"></span><strong id="statusText">Licznik wyłączony</strong></div>
+      <p class="muted" id="statusHelp">Włącz licznik, aby rozpocząć spacer.</p>
+      <p class="tiny muted">PWA szacuje kroki z czujnika ruchu tylko na widocznym ekranie gry. Nie pobiera historii z aplikacji Zdrowie ani kroków z zamkniętej gry.</p>
+      <button id="settingsTracking" class="primary hidden" type="button">Włącz licznik</button>
+      <label class="wake-row" id="wakeRow"><input type="checkbox" id="wakeScreen" checked> Utrzymuj ekran włączony podczas pomiaru</label><p class="tiny muted" id="storageWarning" hidden></p>
+      <div id="settingsDetails" class="settings hidden"><button id="nativeSettings" type="button" class="link hidden">Ustawienia Health Connect</button><button id="nativePrivacy" type="button" class="link hidden">Prywatność</button></div>
+    </section>
+    <section id="bonusSettings" class="panel sync-card hidden"><strong>Premia za opiekę: +50 pkt</strong><p id="bonusStatus" class="muted"></p><p class="tiny muted">Karmienie, pojenie, zabawa i sprzątanie są dostępne od 90%. Karmienie, pojenie i zabawa: 10 kroków i 1 pkt rozwoju za każdy uzupełniony 1% (zdrowy pupil). Możliwe częściowe uzupełnienie. Choroba: 1 godzina przy karmieniu, pojeniu lub czystości ≤25%; lek 100 kroków + 2 za każdą minutę zaniedbania. Nakarm, napój, pobaw się i posprzątaj w tym samym dniu, bez choroby. Premia zostanie doliczona po północy. Kąpiel raz dziennie, najlepiej przed snem, bez kosztu kroków. Przywraca czystość do 100% i zwykłe tempo jej utraty. Za każdy pominięty dzień tempo czystości rośnie o 20%, maksymalnie do 200%.</p></section>
+    <p class="settings-version">KrokoZoo v1036 · PWA · test iOS</p>
+  </dialog>
+  <dialog id="animalsDialog" class="settings-dialog animals-dialog" aria-labelledby="animalsTitle">
+    <div class="dialog-heading">
+      <h2 id="animalsTitle">Zwierzęta</h2>
+      <button id="animalsClose" class="small" type="button" autofocus>Wróć</button>
+    </div>
+    <div class="animals-summary">
+      <div class="animals-summary-label"><strong>Ukończone hodowle</strong><strong id="animalsCount">—</strong></div>
+      <progress id="animalsProgress" max="1" value="0" aria-label="Ukończone hodowle"></progress>
+    </div>
+    <p id="animalsError" class="error" role="status"></p>
+    <ul id="animalsList" class="animals-list" aria-label="Dostępne pupile"></ul>
+  </dialog>
+  <dialog id="resetDialog" class="settings-dialog reset-dialog" role="alertdialog" aria-labelledby="resetTitle" aria-describedby="resetDescription">
+    <h2 id="resetTitle">Zacząć grę od nowa?</h2>
+    <p id="resetDescription">Stracisz obecnego pupila, jego postęp i pulę kroków do opieki. Tej operacji nie można cofnąć. Nick, historia kroków, wyniki hodowcy, Łapki i wyposażenie pozostaną bez zmian. Po wyborze nowego pupila trzeba zrobić 300 nowych kroków.</p>
+    <p id="resetError" class="error" role="alert"></p>
+    <div class="reset-actions">
+      <button id="cancelReset" class="small reset-cancel" type="button" autofocus>Anuluj</button>
+      <button id="confirmReset" class="danger-button" type="button">Tak, rozpocznij od nowa</button>
+    </div>
+  </dialog>
 </body>
 </html>

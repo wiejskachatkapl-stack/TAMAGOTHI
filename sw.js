@@ -1,10 +1,207 @@
-const CACHE='krokozoo-pwa-v1003';
-const ASSETS=['./','./index.html','./style.css?v=1003','./app.js?v=1003','./detector.js?v=1003','./manifest.webmanifest?v=1003','./assets/pet_world.png','./assets/icon-192.png','./assets/icon-512.png'];
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('krokozoo-pwa-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',event=>{
-  const url=new URL(event.request.url);
-  if(event.request.method!=='GET'||url.origin!==self.location.origin||!url.pathname.startsWith(new URL(self.registration.scope).pathname))return;
-  if(event.request.mode==='navigate'){event.respondWith(fetch(event.request).catch(()=>caches.match('./index.html')));return;}
-  event.respondWith(caches.match(event.request).then(cached=>cached||fetch(event.request)));
+/* KrokoZoo PWA: cache scoped to this game's deployment path. */
+"use strict";
+const VERSION="1036-pwa1";
+const SCOPE=self.registration.scope;
+const PREFIX="krokozoo-pwa:"+SCOPE+":";
+const CACHE=PREFIX+VERSION;
+const FILES=[
+  "./",
+  "./index.html",
+  "./style.css?v=1036-pwa1",
+  "./manifest.webmanifest?v=1036-pwa1",
+  "./detector.js?v=1036-pwa1",
+  "./app.js?v=1036-pwa1",
+  "./ranking.js?v=1036-pwa1",
+  "./shop.js?v=1036-pwa1",
+  "./animals.js?v=1036-pwa1",
+  "./ads.js?v=1036-pwa1",
+  "./assets/ad-asian.webp",
+  "./assets/ad-cookbook.webp",
+  "./assets/ad-kuchnja.webp",
+  "./assets/ad-typer.webp",
+  "./assets/icon-192.png",
+  "./assets/icon-512.png",
+  "./assets/jamnik-1-chory.webp",
+  "./assets/jamnik-1-leczenie.webp",
+  "./assets/jamnik-1-sen.webp",
+  "./assets/jamnik-1-zabawa.webp",
+  "./assets/jamnik-1.webp",
+  "./assets/jamnik-2-chory.webp",
+  "./assets/jamnik-2-leczenie.webp",
+  "./assets/jamnik-2-sen.webp",
+  "./assets/jamnik-2-zabawa.webp",
+  "./assets/jamnik-2.webp",
+  "./assets/jamnik-3-chory.webp",
+  "./assets/jamnik-3-leczenie.webp",
+  "./assets/jamnik-3-sen.webp",
+  "./assets/jamnik-3-zabawa.webp",
+  "./assets/jamnik-3.webp",
+  "./assets/jamnik-4-chory.webp",
+  "./assets/jamnik-4-leczenie.webp",
+  "./assets/jamnik-4-sen.webp",
+  "./assets/jamnik-4-zabawa.webp",
+  "./assets/jamnik-4.webp",
+  "./assets/jamnik-5-chory.webp",
+  "./assets/jamnik-5-leczenie.webp",
+  "./assets/jamnik-5-sen.webp",
+  "./assets/jamnik-5-zabawa.webp",
+  "./assets/jamnik-5.webp",
+  "./assets/jamnik-6-chory.webp",
+  "./assets/jamnik-6-leczenie.webp",
+  "./assets/jamnik-6-sen.webp",
+  "./assets/jamnik-6-zabawa.webp",
+  "./assets/jamnik-6.webp",
+  "./assets/jamnik-7-chory.webp",
+  "./assets/jamnik-7-leczenie.webp",
+  "./assets/jamnik-7-sen.webp",
+  "./assets/jamnik-7-zabawa.webp",
+  "./assets/jamnik-7.webp",
+  "./assets/jamnik-8-chory.webp",
+  "./assets/jamnik-8-leczenie.webp",
+  "./assets/jamnik-8-sen.webp",
+  "./assets/jamnik-8-zabawa.webp",
+  "./assets/jamnik-8.webp",
+  "./assets/kot-brytyjski-1-chory.webp",
+  "./assets/kot-brytyjski-1-leczenie.webp",
+  "./assets/kot-brytyjski-1-sen.webp",
+  "./assets/kot-brytyjski-1-zabawa.webp",
+  "./assets/kot-brytyjski-1.webp",
+  "./assets/kot-brytyjski-2-chory.webp",
+  "./assets/kot-brytyjski-2-leczenie.webp",
+  "./assets/kot-brytyjski-2-sen.webp",
+  "./assets/kot-brytyjski-2-zabawa.webp",
+  "./assets/kot-brytyjski-2.webp",
+  "./assets/kot-brytyjski-3-chory.webp",
+  "./assets/kot-brytyjski-3-leczenie.webp",
+  "./assets/kot-brytyjski-3-sen.webp",
+  "./assets/kot-brytyjski-3-zabawa.webp",
+  "./assets/kot-brytyjski-3.webp",
+  "./assets/kot-brytyjski-4-chory.webp",
+  "./assets/kot-brytyjski-4-leczenie.webp",
+  "./assets/kot-brytyjski-4-sen.webp",
+  "./assets/kot-brytyjski-4-zabawa.webp",
+  "./assets/kot-brytyjski-4.webp",
+  "./assets/kot-brytyjski-5-chory.webp",
+  "./assets/kot-brytyjski-5-leczenie.webp",
+  "./assets/kot-brytyjski-5-sen.webp",
+  "./assets/kot-brytyjski-5-zabawa.webp",
+  "./assets/kot-brytyjski-5.webp",
+  "./assets/kot-brytyjski-6-chory.webp",
+  "./assets/kot-brytyjski-6-leczenie.webp",
+  "./assets/kot-brytyjski-6-sen.webp",
+  "./assets/kot-brytyjski-6-zabawa.webp",
+  "./assets/kot-brytyjski-6.webp",
+  "./assets/kot-brytyjski-7-chory.webp",
+  "./assets/kot-brytyjski-7-leczenie.webp",
+  "./assets/kot-brytyjski-7-sen.webp",
+  "./assets/kot-brytyjski-7-zabawa.webp",
+  "./assets/kot-brytyjski-7.webp",
+  "./assets/kot-brytyjski-8-chory.webp",
+  "./assets/kot-brytyjski-8-leczenie.webp",
+  "./assets/kot-brytyjski-8-sen.webp",
+  "./assets/kot-brytyjski-8-zabawa.webp",
+  "./assets/kot-brytyjski-8.webp",
+  "./assets/scene-garden-wide.webp",
+  "./assets/scene-garden.webp",
+  "./assets/scene-kitchen-wide.webp",
+  "./assets/scene-kitchen.webp",
+  "./assets/scene-living-wide.webp",
+  "./assets/scene-living.webp",
+  "./assets/scene-nap-wide.webp",
+  "./assets/scene-nap.webp",
+  "./assets/scene-night-wide.webp",
+  "./assets/scene-night.webp",
+  "./assets/scene-recovery-wide.webp",
+  "./assets/scene-recovery.webp",
+  "./assets/shop/bed-beige.webp",
+  "./assets/shop/bed-cocoa.webp",
+  "./assets/shop/bed-donut.webp",
+  "./assets/shop/bed-green.webp",
+  "./assets/shop/bed-mat.webp",
+  "./assets/shop/bed-platform.webp",
+  "./assets/shop/bed-sofa.webp",
+  "./assets/shop/bed-wicker.webp",
+  "./assets/shop/bg-altana.webp",
+  "./assets/shop/bg-dziedziniec.webp",
+  "./assets/shop/bg-kominek.webp",
+  "./assets/shop/bg-oranzeria.webp",
+  "./assets/shop/bg-roze.webp",
+  "./assets/shop/bg-sad.webp",
+  "./assets/shop/bg-salon.webp",
+  "./assets/shop/bg-sypialnia.webp",
+  "./assets/shop/bg-taras.webp",
+  "./assets/shop/bg-weranda.webp",
+  "./assets/shop/bowl-blue.webp",
+  "./assets/shop/bowl-cream.webp",
+  "./assets/shop/bowl-gold.webp",
+  "./assets/shop/bowl-green.webp",
+  "./assets/shop/bowl-marble.webp",
+  "./assets/shop/bowl-oak.webp",
+  "./assets/shop/bowl-pink.webp",
+  "./assets/shop/bowl-terra.webp",
+  "./assets/shop/toy-ball.webp",
+  "./assets/shop/toy-bone.webp",
+  "./assets/shop/toy-fox.webp",
+  "./assets/shop/toy-puzzle.webp",
+  "./assets/shop/toy-ring.webp",
+  "./assets/shop/toy-rope.webp",
+  "./assets/shop/toy-ropeball.webp",
+  "./assets/shop/toy-treat.webp",
+  "./assets/sznaucer-1-chory.webp",
+  "./assets/sznaucer-1-leczenie.webp",
+  "./assets/sznaucer-1-sen.webp",
+  "./assets/sznaucer-1.webp",
+  "./assets/sznaucer-2-chory.webp",
+  "./assets/sznaucer-2-leczenie.webp",
+  "./assets/sznaucer-2-sen.webp",
+  "./assets/sznaucer-2.webp",
+  "./assets/sznaucer-3-chory.webp",
+  "./assets/sznaucer-3-leczenie.webp",
+  "./assets/sznaucer-3-sen.webp",
+  "./assets/sznaucer-3.webp",
+  "./assets/sznaucer-4-chory.webp",
+  "./assets/sznaucer-4-leczenie.webp",
+  "./assets/sznaucer-4-sen.webp",
+  "./assets/sznaucer-4.webp",
+  "./assets/sznaucer-5-chory.webp",
+  "./assets/sznaucer-5-leczenie.webp",
+  "./assets/sznaucer-5-sen.webp",
+  "./assets/sznaucer-5.webp",
+  "./assets/sznaucer-6-chory.webp",
+  "./assets/sznaucer-6-leczenie.webp",
+  "./assets/sznaucer-6-sen.webp",
+  "./assets/sznaucer-6.webp",
+  "./assets/sznaucer-7-chory.webp",
+  "./assets/sznaucer-7-leczenie.webp",
+  "./assets/sznaucer-7-sen.webp",
+  "./assets/sznaucer-7.webp",
+  "./assets/sznaucer-8-chory.webp",
+  "./assets/sznaucer-8-leczenie.webp",
+  "./assets/sznaucer-8-sen.webp",
+  "./assets/sznaucer-8.webp"
+];
+const URLS=FILES.map(path=>new URL(path,SCOPE).href);
+const STATIC=new Set(URLS);
+const INDEX=new URL("./index.html",SCOPE).href;
+self.addEventListener("install",event=>{
+ event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(URLS)));
+});
+self.addEventListener("activate",event=>{
+ event.waitUntil((async()=>{
+  for(const name of await caches.keys())if(name.startsWith(PREFIX)&&name!==CACHE)await caches.delete(name);
+  await self.clients.claim();
+ })());
+});
+self.addEventListener("fetch",event=>{
+ const request=event.request;
+ if(request.method!=="GET"||!request.url.startsWith(SCOPE))return;
+ const url=new URL(request.url);
+ if(request.mode==="navigate"&&(url.pathname===new URL(SCOPE).pathname||url.pathname===new URL(INDEX).pathname)){
+  event.respondWith((async()=>{
+   try{const response=await fetch(request);if(response.ok)return response;}catch{}
+   return (await caches.open(CACHE)).match(INDEX).then(response=>response||Response.error());
+  })());
+ }else if(STATIC.has(request.url)){
+  event.respondWith((async()=>{const cache=await caches.open(CACHE);return (await cache.match(request))||fetch(request);})());
+ }
 });
